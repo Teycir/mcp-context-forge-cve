@@ -40,10 +40,18 @@ to `127.0.0.1`. The response lists the internal server's tools, and `/llmchat/ch
 | 2026-11-19T13:49:49Z | **Email sent to `psirt@us.ibm.com`** — proof: [sent `.eml` with headers](cna/sent/20261119T134949Z-vendor-notice-psirt.eml), [contact log](cna/contact-log.md) |
 | 2026-11-19 | IBM PSIRT ticket **ADV0400680** opened |
 | 2026-11-19 | HackerOne (IBM program) declined — third-party identity/NDA |
-| 2026-11-23T13:03:58Z | Fix committed `a1c3293b4657140cd801ecc4873a96919ed7dd95`; PR #7658 merged 13:12:46Z |
+| 2026-11-23T09:48:19Z | PR [#7658](https://github.com/IBM/mcp-context-forge/pull/7658) opened (branch `fix/llmchat-connect-pinning`) |
+| 2026-11-23T11:19:34Z | PR-branch commit [`3b442bb`](https://github.com/IBM/mcp-context-forge/commit/3b442bb): adds `### Security` CHANGELOG entry — "LLM Chat pins outbound MCP connections and blocks redirects … a DNS answer that changes after validation cannot reach an internal address" |
+| 2026-11-23T11:26:10Z | PR-branch commit [`254c546`](https://github.com/IBM/mcp-context-forge/commit/254c546): drops that entry (parent `3b442bb`) |
+| 2026-11-23T13:03:58Z | Fix committed `a1c3293b4657140cd801ecc4873a96919ed7dd95` (squash); PR #7658 merged 13:12:46Z |
+| 2026-11-24T17:01:32Z | Release-prep commit [`ddc60dad`](https://github.com/IBM/mcp-context-forge/commit/ddc60dad) (#7659): adds shipped `### Security` entry — "Outbound MCP connections in LLM Chat (#7658)" |
 | 2026-11-25T09:38:04Z | **v1.1.2** released (GitHub); PyPI 09:55:46Z |
 | 2026-11-25T11:45:49Z | Reproduction repo made public |
 | 2026-11-25T11:55:37Z | VulnCheck case `87e8faaf-6087-4a84-b57b-a998778122ea` filed ([case record](submission/vulncheck/timeline.md)) |
+| 2026-11-30 | Followed up with IBM PSIRT (ADV0400680) and VulnCheck (case `87e8faaf-6087-4a84-b57b-a998778122ea`). No response from either. |
+| 2026-11-30 | MITRE CVE request opened. Assignment pending; still no response from IBM PSIRT or VulnCheck. |
+
+Note: `3b442bb` and `254c546` are PR-branch commits only. PR #7658 was squash-merged (`a1c3293b`), so neither is an ancestor of `main`; the long entry exists in commit history but never in `main`. The Security classification was not dropped — `ddc60dad` added the shorter shipped entry, present in `CHANGELOG.md` at line 186 of v1.1.2 and on `main`.
 
 ## Upstream fix
 

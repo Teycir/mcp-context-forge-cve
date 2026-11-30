@@ -17,7 +17,7 @@ to `127.0.0.1`. The response lists the internal server's tools, and `/llmchat/ch
 | CWE | CWE-918 (Server-Side Request Forgery) |
 | CVE | pending — VulnCheck case `87e8faaf-6087-4a84-b57b-a998778122ea` filed 2026-11-25T11:55:37Z ([case record](submission/vulncheck/timeline.md)) |
 | Reported by | Teycir ([github.com/Teycir](https://github.com/Teycir)) |
-| Status | Vendor notified 2026-11-19T13:49:49Z; IBM PSIRT ticket **ADV0400680** opened. Fix committed 2026-11-23 (commit `a1c3293b4657140cd801ecc4873a96919ed7dd95`, PR #7658) and **released in v1.1.2** on 2026-11-25. HackerOne declined. Disclosure: fixed and public; publish. |
+| Status | Fix shipped in **v1.1.2** (2026-11-25). MITRE Tracking ID: `CAN-2026-2046089` (tracking number only, no CVE assigned). |
 
 ## Contents
 
@@ -39,7 +39,7 @@ to `127.0.0.1`. The response lists the internal server's tools, and `/llmchat/ch
 | 2026-11-19T13:47:11Z | Vendor notice composed (`Date:` header) |
 | 2026-11-19T13:49:49Z | **Email sent to `psirt@us.ibm.com`** — proof: [sent `.eml` with headers](cna/sent/20261119T134949Z-vendor-notice-psirt.eml), [contact log](cna/contact-log.md) |
 | 2026-11-19 | IBM PSIRT ticket **ADV0400680** opened |
-| 2026-11-19 | HackerOne (IBM program) declined — third-party identity/NDA |
+| 2026-11-19 | HackerOne (IBM program) declined by reporter — NDA / third-party identity conditions not acceptable |
 | 2026-11-23T09:48:19Z | PR [#7658](https://github.com/IBM/mcp-context-forge/pull/7658) opened (branch `fix/llmchat-connect-pinning`) |
 | 2026-11-23T11:19:34Z | PR-branch commit [`3b442bb`](https://github.com/IBM/mcp-context-forge/commit/3b442bb): adds `### Security` CHANGELOG entry — "LLM Chat pins outbound MCP connections and blocks redirects … a DNS answer that changes after validation cannot reach an internal address" |
 | 2026-11-23T11:26:10Z | PR-branch commit [`254c546`](https://github.com/IBM/mcp-context-forge/commit/254c546): drops that entry (parent `3b442bb`) |
@@ -49,7 +49,7 @@ to `127.0.0.1`. The response lists the internal server's tools, and `/llmchat/ch
 | 2026-11-25T11:45:49Z | Reproduction repo made public |
 | 2026-11-25T11:55:37Z | VulnCheck case `87e8faaf-6087-4a84-b57b-a998778122ea` filed ([case record](submission/vulncheck/timeline.md)) |
 | 2026-11-30 | Followed up with IBM PSIRT (ADV0400680) and VulnCheck (case `87e8faaf-6087-4a84-b57b-a998778122ea`). No response from either. |
-| 2026-11-30 | MITRE CVE request opened. Assignment pending; still no response from IBM PSIRT or VulnCheck. |
+| 2026-11-30 | MITRE CNA-LR CVE request opened — tracking ID `CAN-2026-2046089` (not a CVE ID). Assignment pending; no response from IBM PSIRT or VulnCheck. |
 
 Note: `3b442bb` and `254c546` are PR-branch commits only. PR #7658 was squash-merged (`a1c3293b`), so neither is an ancestor of `main`; the long entry exists in commit history but never in `main`. The Security classification was not dropped — `ddc60dad` added the shorter shipped entry, present in `CHANGELOG.md` at line 186 of v1.1.2 and on `main`.
 

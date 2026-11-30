@@ -63,7 +63,7 @@ Save each as a file under `cna/` and reference it in the MITRE form.
 
 ## GHSA branch (used 2026-11-19)
 
-- IBM PSIRT directed the report to HackerOne; declined (third-party identity verification / NDA).
+- IBM PSIRT directed the report to HackerOne; declined by reporter (NDA / third-party identity verification).
 - Requested GitHub private vulnerability reporting on `IBM/mcp-context-forge`; still disabled
   (`cna/ghsa-pvr-check.txt`). Ready-to-paste advisory text: `cna/ghsa-draft.md`.
 - If PVR is enabled: file at `/security/advisories/new` with the draft fields, then ask PSIRT to

@@ -1,5 +1,7 @@
 # MITRE CVE request — form fields
 
+> **Submitted 2026-11-30.** MITRE tracking ID `CAN-2026-2046089` — a request/tracking ID, not a CVE ID. Awaiting assessment.
+
 Submit at `https://cveform.mitre.org/` only after the PSIRT window elapses
 (see `cna/playbook.md`, T+4 days). One request per vulnerability.
 

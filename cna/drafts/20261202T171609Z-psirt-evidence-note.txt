@@ -1,0 +1,35 @@
+To: psirt@us.ibm.com
+Subject: ADV0400680 / CVE-2026-136657 — plain note on the record
+
+Hello,
+
+What the issue is (ADV0400680). ContextForge's LLM Chat lets a user give it the address of
+an MCP server to connect to. The gateway checks that the address is public,
+then looks the name up a second time when it connects. An attacker can make
+those two answers differ, so the second lookup points at 127.0.0.1 and the
+gateway connects to a server on its own internal network. It can then list
+that server's tools and run them. Those tools are often shell, database or
+file access.
+
+Three things in the published record look off:
+
+1. The feature is on by default. In 1.1.1, LLMChat works unless an admin turns
+   it off (config.py:1378, default True). This is not an opt-in feature.
+
+2. IBM's own CVE text says the attacker can "list and invoke tools", but 4.9
+   fits a read-only problem — the bulletin Summary calls it "tools
+   identification". Running tools does more than identify them.
+
+3. The affected range starts at 1.0.0. The older public releases 0.9.0,
+   1.0.0-BETA-1 and 1.0.0-RC1 have the same connect endpoint with no address
+   check in the code; the first two also need no login. Those are pre-release
+   versions, noted for completeness only.
+
+Evidence with hashes and links:
+https://github.com/Teycir/mcp-context-forge-cve/tree/main/evidence/scoring-disagreement-20261202T165956Z
+Record: https://www.cve.org/CVERecord?id=CVE-2026-136657
+
+No action requested. Correcting the record is up to IBM.
+
+Teycir Ben Soltane
+github.com/Teycir

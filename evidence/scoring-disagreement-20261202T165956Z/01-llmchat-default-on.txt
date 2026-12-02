@@ -1,0 +1,21 @@
+# LLMChat enabled by default at v1.1.1
+
+Captured (UTC): 2026-12-02T16:59:56Z
+
+Source file: mcpgateway/config.py
+Tag:         v1.1.1 (annotated) -> commit dbc643befb6f412e62584179c8f0ebb0207d44fb
+Permalink:   https://github.com/IBM/mcp-context-forge/blob/dbc643befb6f412e62584179c8f0ebb0207d44fb/mcpgateway/config.py#L1378
+
+Verbatim line 1378:
+
+    llmchat_enabled: bool = Field(default=True, description="Enable LLM Chat feature")
+
+Command:
+
+    curl -sL https://raw.githubusercontent.com/IBM/mcp-context-forge/v1.1.1/mcpgateway/config.py \
+      | grep -n "llmchat_enabled: bool"
+    # 1378:    llmchat_enabled: bool = Field(default=True, description="Enable LLM Chat feature")
+
+Significance: the vulnerable surface ships enabled. The vendor workaround ("set
+LLMCHAT_ENABLED=false") is an opt-out, not a precondition. No "feature disabled by
+default" mitigation is available to support a C:L/I:L discount.

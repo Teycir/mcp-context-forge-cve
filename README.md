@@ -34,8 +34,16 @@ All three scorings agree on `AV:N/AC:H/PR:L/UI:N/S:C` and `UI:N`. Only the CIA t
 
 **Arithmetic note.** `S:U` with `C:H/I:H` scores 6.8, not 7.1; 7.1 is `S:C` with `C:H/I:L`. An earlier revision of this README labelled 7.1 as the `S:U` figure and was wrong.
 
+### Evidence
+
+- **LLMChat is enabled by default in 1.1.1.** `mcpgateway/config.py:1378` — `llmchat_enabled: bool = Field(default=True, ...)` ([permalink](https://github.com/IBM/mcp-context-forge/blob/dbc643befb6f412e62584179c8f0ebb0207d44fb/mcpgateway/config.py#L1378)). The vendor workaround is `LLMCHAT_ENABLED=false` — an opt-out. No "feature off by default" discount is available for `C:L/I:L`.
+- **The 4.9 vector matches the bulletin Summary, not the CVE description on the same page.** Summary says "tools identification"; DESCRIPTION says "list **and invoke** tools". Invocation (`tools/call`) is integrity plus returned data.
+- **Published range `v1.0.0 - v1.1.1` excludes two public tags with unvalidated `/llmchat/connect`:** `v0.9.0` has no auth dependency on the route at all (direct SSRF; 7.2 with `C:L/I:L`, 10.0 with `C:H/I:H` by the same arithmetic), and `v1.0.0-RC1` is authenticated but still unvalidated (6.3 / 9.6). Pre-GA snapshots — documented as a coverage gap, not a re-score request.
+- Captures, commands, permalinks: `evidence/scoring-disagreement-20261202T165956Z/`, hashes in `05-sha256sums.txt`.
+
 ## Contents
 
+- [Scoring disagreement](#scoring-disagreement)
 - [Timeline](#timeline)
 - [Upstream fix](#upstream-fix)
 - [Issue](#issue)

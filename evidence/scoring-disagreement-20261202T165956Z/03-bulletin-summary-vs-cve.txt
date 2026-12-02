@@ -1,0 +1,47 @@
+# IBM bulletin 7298679 — summary vs CVE description
+
+URL: https://www.ibm.com/support/pages/node/7298679
+Retrieved (UTC): 2026-12-02T17:02:00Z
+
+## Summary (verbatim, typos included)
+
+    IBM ContextForge MCP Gateway contains a server-side request forgery (SSRF)
+    vulnerability in the LLMChat feature. When a user-supplied MCP server URL is
+    provided it is resolved via the llm_router.py but passes the hostname to the
+    streamable-HTTP transport where it is resolved again. A variation in the resolved
+    DNS between these two points could allow for a server side request forgery
+    allowing an attacker to make a connection to MCP servers or tools identification
+    in other MCP servers on any allowed networks from the ContextFroge instance.
+
+## Vulnerability Details > DESCRIPTION (verbatim)
+
+    IBM ContextForge MCP Gateway could allow an authenticated user to conduct
+    server-side request forgery (SSRF) attacks, caused by improper pinning of resolved
+    addresses for user-supplied MCP server URLs. An attacker could exploit this
+    vulnerability to list and invoke tools on internal MCP servers reachable from the
+    gateway.
+
+## Affected range (verbatim)
+
+    IBM ContextForge MCP Gateway    v1.0.0 - v1.1.1
+
+## Workaround (verbatim)
+
+    If an immediate upgrade to v1.1.2 is not possible, restrict access to the LLM Chat
+    feature:
+    1. Set "LLMCHAT_ENABLED=false" environment variable
+    2. Restart the ContextForge instance or instances
+
+## Observation
+
+Same page, two different impact claims:
+
+| Location | Claim |
+|---|---|
+| Summary | "connection to MCP servers or **tools identification**" |
+| CVE DESCRIPTION | "list and **invoke** tools" |
+
+"Identification" is read-only (`tools/list`) and supports I:none/I:L. "Invoke"
+(`tools/call`) changes state on the impacted server and returns its output, which is
+the basis for I:H/C:H under S:C. The 4.9 vector's C:L/I:L matches the Summary wording,
+not the CVE DESCRIPTION shipped in the same bulletin.

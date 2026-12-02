@@ -1,0 +1,45 @@
+To: cve@mitre.org
+Subject: CVE-2026-136657 — description and score contradict each other
+
+Hello,
+
+One concrete inconsistency in the published record. It needs no opinion about
+severity — the record disagrees with itself.
+
+IBM's CVE description says:
+
+    An attacker could exploit this vulnerability to list and invoke tools on
+    internal MCP servers reachable from the gateway.
+
+IBM's CVSS is 4.9, which is C:L/I:L — the read-only score. Invoking a tool
+changes state on the internal server and returns its output.
+
+Keep every other IBM metric unchanged (AC:H, PR:L, S:C, UI:N):
+
+    invoke affects state only ................ 7.1
+    invoke affects state + returned data ..... 8.2
+    4.9 is only consistent with "tools identification", the wording used in
+    the bulletin Summary.
+
+Same advisory, three places, two stories:
+
+    CVE description   "list and invoke tools"   7.1 or 8.2
+    Bulletin Summary  "tools identification"    4.9
+    CVSS metric       C:L / I:L                 4.9
+
+Either the description overstates what the attacker can do, or the score
+understates it. Both cannot be right.
+
+One smaller point: the feature is on by default. In 1.1.1, llmchat_enabled is
+True (mcpgateway/config.py:1378), and the bulletin's own workaround is to set
+LLMCHAT_ENABLED=false. This is not a feature an admin chose to enable.
+
+Request: make the description and the score agree. No preference on which side
+changes.
+
+Evidence with hashes and permalinks:
+https://github.com/Teycir/mcp-context-forge-cve/tree/main/evidence/scoring-disagreement-20261202T165956Z
+Record: https://www.cve.org/CVERecord?id=CVE-2026-136657
+
+Teycir Ben Soltane
+github.com/Teycir

@@ -15,9 +15,9 @@ to `127.0.0.1`. The response lists the internal server's tools, and `/llmchat/ch
 | Severity | High — CVSS 3.1 **8.2** `AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N` |
 | Conservative scoring | 7.1 High with `S:U` if scope change is rejected |
 | CWE | CWE-918 (Server-Side Request Forgery) |
-| CVE | pending — VulnCheck case `87e8faaf-6087-4a84-b57b-a998778122ea` filed 2026-11-25T11:55:37Z ([case record](submission/vulncheck/timeline.md)) |
+| CVE | [**CVE-2026-136657**](https://www.cve.org/CVERecord?id=CVE-2026-136657) — assigned by IBM, published 2026-12-02 (vendor CVSS 3.1 **4.9** Medium `AV:N/AC:H/PR:L/UI:N/S:C/C:L/I:L/A:N`) |
 | Reported by | Teycir ([github.com/Teycir](https://github.com/Teycir)) |
-| Status | Fix shipped in **v1.1.2** (2026-11-25). MITRE Tracking ID: `CAN-2026-2046089` (tracking number only, no CVE assigned). |
+| Status | Fix shipped in **v1.1.2** (2026-11-25). CVE-2026-136657 published 2026-12-02; credited to Teycir Ben Soltane. |
 
 ## Contents
 

@@ -12,12 +12,27 @@ to `127.0.0.1`. The response lists the internal server's tools, and `/llmchat/ch
 | Audited | 1.1.1, commit `85474a7c0eefc8c5d0e958400af7bc0ce59dfe63` (2026-11-17) |
 | Affected | `1.0.0-RC2` – `1.1.1` (rebinding); `0.9.0` and `1.0.0-BETA-1` – `1.0.0-RC1` (direct SSRF) |
 | Fixed in | [commit `a1c3293b4`](https://github.com/IBM/mcp-context-forge/commit/a1c3293b4657140cd801ecc4873a96919ed7dd95) (2026-11-23), [PR #7658](https://github.com/IBM/mcp-context-forge/pull/7658), shipped in [**v1.1.2**](https://github.com/IBM/mcp-context-forge/releases/tag/v1.1.2) (2026-11-25) |
-| Severity | High — CVSS 3.1 **8.2** `AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N` |
-| Conservative scoring | 7.1 High with `S:U` if scope change is rejected |
+| Severity | High — CVSS 3.1 **8.2** `AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N` (researcher score; vendor scored **4.9** — see [Scoring disagreement](#scoring-disagreement)) |
 | CWE | CWE-918 (Server-Side Request Forgery) |
 | CVE | [**CVE-2026-136657**](https://www.cve.org/CVERecord?id=CVE-2026-136657) — assigned by IBM, published 2026-12-02 (vendor CVSS 3.1 **4.9** Medium `AV:N/AC:H/PR:L/UI:N/S:C/C:L/I:L/A:N`) |
 | Reported by | Teycir ([github.com/Teycir](https://github.com/Teycir)) |
 | Status | Fix shipped in **v1.1.2** (2026-11-25). CVE-2026-136657 published 2026-12-02; credited to Teycir Ben Soltane. |
+
+## Scoring disagreement
+
+All three scorings agree on `AV:N/AC:H/PR:L/UI:N/S:C` and `UI:N`. Only the CIA triple differs.
+
+| Source | Vector | Score |
+|---|---|---|
+| IBM CNA (published) | `AV:N/AC:H/PR:L/UI:N/S:C/C:L/I:L/A:N` | **4.9** Medium |
+| Researcher — one High | `AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:L/A:N` | **7.1** High |
+| Researcher — both High | `AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N` | **8.2** High |
+
+**Vendor position.** `C:L/I:L` is defensible as a floor: the gateway itself is not compromised, the attacker is constrained to the MCP protocol surface, and `AC:H` reflects the DNS-rebinding TOCTOU. CISA SSVC records `technicalImpact: partial`. It assumes internal MCP servers expose low-value tools — an assumption about deployment, not a property of the flaw.
+
+**Researcher position.** For `S:C`, CVSS 3.1 requires scoring impact against the impacted component — the internal MCP server. `tools/list` is confidentiality, `tools/call` returns results and mutates state, so integrity. MCP tool sets commonly include shell, database, filesystem, and cloud-API primitives; when any internal server exposes one, `C:H/I:H` is correct. The bypass also defeats the sole control in place (public-IP pinning on user-supplied URLs), which is the exploit itself.
+
+**Arithmetic note.** `S:U` with `C:H/I:H` scores 6.8, not 7.1; 7.1 is `S:C` with `C:H/I:L`. An earlier revision of this README labelled 7.1 as the `S:U` figure and was wrong.
 
 ## Contents
 

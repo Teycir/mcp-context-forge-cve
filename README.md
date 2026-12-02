@@ -24,7 +24,46 @@ to `127.0.0.1`. The response lists the internal server's tools, and `/llmchat/ch
 
 ## Scoring disagreement
 
-All three scorings agree on `AV:N/AC:H/PR:L/UI:N/S:C` and `UI:N`. Only the CIA triple differs.
+**Short version.** IBM published **4.9 Medium**. This repo uses **8.2 High**. It is the same
+vulnerability with the same vector prefix — the difference is one question: how much damage the
+attacker does *inside* the internal MCP server after the bypass.
+
+### Where both sides agree
+
+Exploitability is not disputed: `AV:N/AC:H/PR:L/UI:N/S:C` with `UI:N`. Remote, no user
+interaction, one low-privilege account, and `AC:H` because of the DNS-rebinding race.
+
+### Where it differs: the impact triple
+
+| Question | IBM — 4.9 | This repo — 8.2 |
+|---|---|---|
+| Attacker reaches an internal MCP server? | yes | yes |
+| Can list tools (`tools/list`)? | yes | yes |
+| Can call tools (`tools/call`)? | CVE text says yes; the score says limited | yes |
+| Impact measured against | the gateway | the internal server (`S:C`) |
+| Working assumption | internal tools are low-value | internal tools include shell / DB / filesystem / cloud |
+
+IBM's `C:L/I:L` is a floor, not an observation. It holds only if every reachable internal MCP
+server exposes harmless tools — a property of the deployment, not of the flaw.
+
+### Three facts that push the score up
+
+1. **The feature is on by default.** `llmchat_enabled` defaults to `True` in 1.1.1
+   ([config.py#L1378](https://github.com/IBM/mcp-context-forge/blob/dbc643befb6f412e62584179c8f0ebb0207d44fb/mcpgateway/config.py#L1378)).
+   The vendor workaround is `LLMCHAT_ENABLED=false` — an opt-out. "Feature off by default"
+   cannot be used to discount impact.
+2. **IBM's own CVE text describes invocation.** Two sentences, same bulletin:
+   - Bulletin Summary: "connection to MCP servers or tools **identification**" — read-only,
+     which matches 4.9.
+   - CVE DESCRIPTION: "list **and invoke** tools" — `tools/call`, state change plus returned
+     data, which matches 8.2.
+
+   The 4.9 vector scores the Summary. The record shipped with the CVE says more.
+3. **The bypass defeats the only control.** Pinning the user-supplied URL to a public IP is the
+   sole defense; the DNS-rebinding race is how it is defeated (`AC:H`). Once inside, the exposed
+   surface is the MCP tool set — routinely shell, database, filesystem and cloud-API primitives.
+
+### Vectors
 
 | Source | Vector | Score |
 |---|---|---|
@@ -32,18 +71,23 @@ All three scorings agree on `AV:N/AC:H/PR:L/UI:N/S:C` and `UI:N`. Only the CIA t
 | Researcher — one High | `AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:L/A:N` | **7.1** High |
 | Researcher — both High | `AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:N` | **8.2** High |
 
-**Vendor position.** `C:L/I:L` is defensible as a floor: the gateway itself is not compromised, the attacker is constrained to the MCP protocol surface, and `AC:H` reflects the DNS-rebinding TOCTOU. CISA SSVC records `technicalImpact: partial`. It assumes internal MCP servers expose low-value tools — an assumption about deployment, not a property of the flaw.
+### Arithmetic note
 
-**Researcher position.** For `S:C`, CVSS 3.1 requires scoring impact against the impacted component — the internal MCP server. `tools/list` is confidentiality, `tools/call` returns results and mutates state, so integrity. MCP tool sets commonly include shell, database, filesystem, and cloud-API primitives; when any internal server exposes one, `C:H/I:H` is correct. The bypass also defeats the sole control in place (public-IP pinning on user-supplied URLs), which is the exploit itself.
-
-**Arithmetic note.** `S:U` with `C:H/I:H` scores 6.8, not 7.1; 7.1 is `S:C` with `C:H/I:L`. An earlier revision of this README labelled 7.1 as the `S:U` figure and was wrong.
+`S:U` with `C:H/I:H` is **6.8**, not 7.1. 7.1 is `S:C` with `C:H/I:L`. An earlier revision of this
+README labelled 7.1 as the `S:U` figure; corrected.
 
 ### Evidence
 
-- **LLMChat is enabled by default in 1.1.1.** `mcpgateway/config.py:1378` — `llmchat_enabled: bool = Field(default=True, ...)` ([permalink](https://github.com/IBM/mcp-context-forge/blob/dbc643befb6f412e62584179c8f0ebb0207d44fb/mcpgateway/config.py#L1378)). The vendor workaround is `LLMCHAT_ENABLED=false` — an opt-out. No "feature off by default" discount is available for `C:L/I:L`.
-- **The 4.9 vector matches the bulletin Summary, not the CVE description on the same page.** Summary says "tools identification"; DESCRIPTION says "list **and invoke** tools". Invocation (`tools/call`) is integrity plus returned data.
-- **Published range `v1.0.0 - v1.1.1` excludes two public tags with unvalidated `/llmchat/connect`:** `v0.9.0` has no auth dependency on the route at all (direct SSRF; 7.2 with `C:L/I:L`, 10.0 with `C:H/I:H` by the same arithmetic), and `v1.0.0-RC1` is authenticated but still unvalidated (6.3 / 9.6). Pre-GA snapshots — documented as a coverage gap, not a re-score request.
-- Captures, commands, permalinks: `evidence/scoring-disagreement-20261202T165956Z/`, hashes in `05-sha256sums.txt`.
+- **Default-on at 1.1.1:** `mcpgateway/config.py:1378` reads
+  `llmchat_enabled: bool = Field(default=True, ...)`.
+- **Wording mismatch, verbatim:** bulletin Summary vs CVE DESCRIPTION in
+  `03-bulletin-summary-vs-cve.txt`.
+- **Range gap:** published `v1.0.0`–`v1.1.1` excludes three public tags with unvalidated
+  `/llmchat/connect`. `v0.9.0` and `v1.0.0-BETA-1` have no auth dependency on the route either
+  (direct SSRF: 7.2 at `C:L/I:L`, 10.0 at `C:H/I:H`); `v1.0.0-RC1` is authenticated but still
+  unvalidated (6.3 / 9.6). Pre-GA tags — documented as a coverage gap, not a re-score request.
+- **Full bundle:** `evidence/scoring-disagreement-20261202T165956Z/`, hashes in
+  `05-sha256sums.txt`.
 
 ## Contents
 
@@ -76,8 +120,13 @@ All three scorings agree on `AV:N/AC:H/PR:L/UI:N/S:C` and `UI:N`. Only the CIA t
 | 2026-11-25T09:38:04Z | **v1.1.2** released (GitHub); PyPI 09:55:46Z |
 | 2026-11-25T11:45:49Z | Reproduction repo made public |
 | 2026-11-25T11:55:37Z | VulnCheck case `87e8faaf-6087-4a84-b57b-a998778122ea` filed ([case record](submission/vulncheck/timeline.md)) |
-| 2026-11-30 | Followed up with IBM PSIRT (ADV0400680) and VulnCheck (case `87e8faaf-6087-4a84-b57b-a998778122ea`). No response from either. |
-| 2026-11-30 | MITRE CNA-LR CVE request opened — tracking ID `CAN-2026-2046089` (not a CVE ID). Assignment pending; no response from IBM PSIRT or VulnCheck. |
+| 2026-11-30 | Followed up with IBM PSIRT (ADV0400680) and VulnCheck (case `87e8faaf-6087-4a84-b57b-a998778122ea`). No direct reply; IBM later assigned and published the CVE. |
+| 2026-11-30 | MITRE CNA-LR CVE request opened — tracking ID `CAN-2026-2046089` (not a CVE ID). Superseded: IBM assigned the CVE directly as CNA. |
+| 2026-12-02T02:36:39Z | **CVE-2026-136657 published** by IBM (CNA): CVSS 3.1 **4.9** Medium, CWE-918, credited to Teycir Ben Soltane, affected `1.0.0`–`1.1.1`, fixed `1.1.2` ([record](https://www.cve.org/CVERecord?id=CVE-2026-136657)) |
+| 2026-12-02T13:24:51Z | CVE record last updated (`dateUpdated`) |
+| 2026-12-02T16:48:21Z | Three-vector comparison committed (`ba6bf97`) |
+| 2026-12-02T16:59:56Z | Scoring evidence captured: default-on config, bulletin vs CVE wording, version-range gap |
+| 2026-12-02T17:02–17:08Z | Evidence bundle, BETA-1 verification and manifest, dispute callout, `## Correspondence` block pushed (`e293186`, `3651dc8`, `3b1f6d6`) |
 
 Note: `3b442bb` and `254c546` are PR-branch commits only. PR #7658 was squash-merged (`a1c3293b`), so neither is an ancestor of `main`; the long entry exists in commit history but never in `main`. The Security classification was not dropped — `ddc60dad` added the shorter shipped entry, present in `CHANGELOG.md` at line 186 of v1.1.2 and on `main`.
 

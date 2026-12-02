@@ -82,10 +82,10 @@ README labelled 7.1 as the `S:U` figure; corrected.
   `llmchat_enabled: bool = Field(default=True, ...)`.
 - **Wording mismatch, verbatim:** bulletin Summary vs CVE DESCRIPTION in
   `03-bulletin-summary-vs-cve.txt`.
-- **Range gap:** published `v1.0.0`–`v1.1.1` excludes three public tags with unvalidated
+- **Range gap:** published `v1.0.0`–`v1.1.1` excludes three public tags with no SSRF address check in
   `/llmchat/connect`. `v0.9.0` and `v1.0.0-BETA-1` have no auth dependency on the route either
   (direct SSRF: 7.2 at `C:L/I:L`, 10.0 at `C:H/I:H`); `v1.0.0-RC1` is authenticated but still
-  unvalidated (6.3 / 9.6). Pre-GA tags — documented as a coverage gap, not a re-score request.
+  no SSRF address check (6.4 / 9.6). Pre-GA tags — documented as a coverage gap, not a re-score request.
 - **Full bundle:** `evidence/scoring-disagreement-20261202T165956Z/`, hashes in
   `05-sha256sums.txt`.
 

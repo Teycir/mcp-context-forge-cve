@@ -5,6 +5,10 @@ streamable-HTTP transport resolves the hostname again when it opens the connecti
 whose DNS answer changes between the two lookups (TTL 0) passes the public-IP check and connects
 to `127.0.0.1`. The response lists the internal server's tools, and `/llmchat/chat` invokes them.
 
+> **Vendor scored 4.9 Medium; researcher score is 8.2 High.** Three-vector comparison, default-on
+> proof, bulletin/CVE wording mismatch, and version-range gap: **[→ #scoring-disagreement](#scoring-disagreement)**
+> · [evidence/](evidence/scoring-disagreement-20261202T165956Z/) · [correspondence log](#correspondence)
+
 | | |
 |---|---|
 | Package | `mcp-contextforge-gateway` (PyPI) |
@@ -51,6 +55,7 @@ All three scorings agree on `AV:N/AC:H/PR:L/UI:N/S:C` and `UI:N`. Only the CIA t
 - [Scope](#scope)
 - [Recommended remediation](#recommended-remediation)
 - [Disclosure status](#disclosure-status)
+- [Correspondence](#correspondence)
 - [Evidence](#evidence)
 
 ## Timeline
@@ -157,6 +162,29 @@ isolation control    BLOCKED from attacker container to 10.77.0.2:19000 and 127.
   `mcp_client_chat_service.py:2177` calls `resolve_pinned_target()`, `:2180` builds the pinned
   client factory.
 - Deadline: superseded by the release; publish now that v1.1.2 is public.
+
+## Correspondence
+
+No outbound message about the scoring gap has been sent. Any future reply to MITRE or IBM PSIRT
+should cite this block verbatim.
+
+**Permanent references**
+
+| What | URL |
+|---|---|
+| Scoring section | `https://github.com/Teycir/mcp-context-forge-cve#scoring-disagreement` |
+| Evidence bundle | `https://github.com/Teycir/mcp-context-forge-cve/tree/main/evidence/scoring-disagreement-20261202T165956Z` |
+| CVE record | `https://www.cve.org/CVERecord?id=CVE-2026-136657` |
+| Vendor bulletin | `https://www.ibm.com/support/pages/node/7298679` |
+
+**Contact log**
+
+| Party | Address | Last outbound | Outcome |
+|---|---|---|---|
+| IBM PSIRT | `psirt@us.ibm.com` | 2026-11-19T13:49:49Z ([eml](cna/sent/20261119T134949Z-vendor-notice-psirt.eml)) | CVE-2026-136657 assigned by IBM, published 2026-12-02 |
+| MITRE CVE | `cve@mitre.org` | — | not contacted; IBM is CNA of record |
+
+Drafts and sent messages live in `cna/`; hash the sent file and add a row here.
 
 ## Evidence
 

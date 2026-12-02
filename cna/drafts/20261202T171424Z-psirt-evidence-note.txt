@@ -1,0 +1,27 @@
+To: psirt@us.ibm.com
+Subject: ADV0400680 / CVE-2026-136657 — evidence note, no action requested
+
+Re ADV0400680, published as CVE-2026-136657 (2026-12-02, CVSS 3.1 4.9
+AV:N/AC:H/PR:L/UI:N/S:C/C:L/I:L/A:N).
+
+Three verifiable points, offered for the record:
+
+1. LLMChat is default-enabled in 1.1.1 — mcpgateway/config.py:1378 sets
+   llmchat_enabled=True. Impact does not depend on a user opting in.
+
+2. IBM's own CVE description says "list and invoke tools". Invocation
+   (tools/call) changes state and returns data. The 4.9 vector instead matches
+   the bulletin Summary wording, "tools identification".
+
+3. The published range 1.0.0-1.1.1 excludes v0.9.0, v1.0.0-BETA-1 and
+   v1.0.0-RC1, whose /llmchat/connect has no URL validation; the first two also
+   have no auth dependency on the route (direct SSRF, not rebinding).
+
+Evidence, hashes, permalinks:
+https://github.com/Teycir/mcp-context-forge-cve/tree/main/evidence/scoring-disagreement-20261202T165956Z
+Record: https://www.cve.org/CVERecord?id=CVE-2026-136657
+
+No action requested; a record correction is at IBM's discretion.
+
+Teycir Ben Soltane
+github.com/Teycir
